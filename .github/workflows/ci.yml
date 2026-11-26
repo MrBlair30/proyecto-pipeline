@@ -1,0 +1,51 @@
+
+name: Pipeline CI - Gestor de tareas
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  integracion-continua:
+    name: Ejecutar pipeline CI
+    runs-on: ubuntu-latest
+
+    steps:
+      # ETAPA 1: Clonación del repositorio
+      - name: 1. Clonar repositorio
+        uses: actions/checkout@v6
+
+      # ETAPA 2: Instalación de Python y dependencias
+      - name: 2. Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      # ETAPA 3: Ejecución de pruebas
+      - name: 3. Ejecutar pruebas automatizadas
+        run: |
+          python -m pytest -v
+
+      # ETAPA 4: Construcción del proyecto
+      - name: 4. Construir proyecto
+        run: |
+          python build.py
+          echo "Verificando archivos construidos..."
+          ls -la dist
+          test -f dist/app.py
+          test -f dist/README.md
+
+      # ETAPA 5: Simulación de despliegue
+      - name: 5. Simular despliegue
+        run: |
+          echo "Despliegue realizado correctamente en ambiente de pruebas"
